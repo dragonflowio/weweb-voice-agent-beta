@@ -1,0 +1,21 @@
+{
+  "name": "voice-agent-beta",
+  "version": "1.0.0",
+  "description": "WeWeb custom element component",
+  "main": "src/wwElement.vue",
+  "scripts": {
+    "serve": "weweb serve",
+    "build": "weweb build"
+  },
+  "keywords": [
+    "weweb",
+    "component",
+    "element"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@weweb/cli": "latest"
+  }
+}
+
