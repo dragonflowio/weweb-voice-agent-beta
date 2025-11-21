@@ -19,27 +19,42 @@
               'auto-send-countdown': isSilenceCountdownActive && showAutoSendAnimation
             }"
           >
-            <!-- Cleaner microphone icon design -->
+            <!-- Clean microphone icon design -->
             <g>
-              <!-- Microphone body -->
+              <!-- Microphone capsule -->
               <rect
                 x="9"
-                y="2"
+                y="3"
                 width="6"
-                height="12"
+                height="10"
                 rx="3"
                 :fill="currentIconColor"
               />
-              <!-- Microphone grille lines -->
-              <line x1="11" y1="5" x2="11" y2="11" :stroke="currentIconColor" stroke-width="0.5" opacity="0.6"/>
-              <line x1="13" y1="5" x2="13" y2="11" :stroke="currentIconColor" stroke-width="0.5" opacity="0.6"/>
-              <!-- Microphone stand -->
+              <!-- Microphone stand arc -->
               <path
-                d="M12 14C8.13 14 5 17.13 5 21H19C19 17.13 15.87 14 12 14Z"
-                :fill="currentIconColor"
+                d="M 7 13 Q 7 16, 12 16 Q 17 16, 17 13"
+                stroke-width="1.5"
+                :stroke="currentIconColor"
+                fill="none"
+              />
+              <!-- Microphone stand -->
+              <line
+                x1="12"
+                y1="16"
+                x2="12"
+                y2="20"
+                stroke-width="1.5"
+                :stroke="currentIconColor"
               />
               <!-- Stand base -->
-              <rect x="11" y="20" width="2" height="2" :fill="currentIconColor" />
+              <line
+                x1="9"
+                y1="20"
+                x2="15"
+                y2="20"
+                stroke-width="1.5"
+                :stroke="currentIconColor"
+              />
             </g>
           </svg>
         </div>
@@ -183,6 +198,7 @@ export default {
     const iconStyle = computed(() => ({
       transition: 'all 0.3s ease',
       '--auto-send-glow-color': `${props.content?.listeningColor || '#34C759'}60`,
+      '--silence-duration': `${silenceDuration.value}ms`,
       filter: micEnabled.value && !agentSpeaking.value 
         ? `drop-shadow(0 0 8px ${props.content?.listeningColor || '#34C759'}40)`
         : agentSpeaking.value
@@ -951,7 +967,7 @@ export default {
 
 .microphone-icon.auto-send-countdown {
   will-change: transform, opacity, filter;
-  animation: autoSendGlow 1s ease-in-out infinite;
+  animation: autoSendGlow var(--silence-duration, 1000ms) ease-in-out infinite;
 }
 
 @keyframes autoSendGlow {
