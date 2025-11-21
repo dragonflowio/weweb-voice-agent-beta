@@ -15,13 +15,32 @@
             :class="{
               'listening': micEnabled && !agentSpeaking,
               'speaking': agentSpeaking,
-              'inactive': !micEnabled && !agentSpeaking
+              'inactive': !micEnabled && !agentSpeaking,
+              'auto-send-countdown': isSilenceCountdownActive && showAutoSendAnimation
             }"
           >
-            <path
-              d="M12 1C10.34 1 9 2.34 9 4V12C9 13.66 10.34 15 12 15C13.66 15 15 13.66 15 12V4C15 2.34 13.66 1 12 1ZM19 10V12C19 15.86 15.86 19 12 19C8.14 19 5 15.86 5 12V10H7V12C7 14.76 9.24 17 12 17C14.76 17 17 14.76 17 12V10H19ZM12 20V23H8V21H12V20Z"
-              :fill="currentIconColor"
-            />
+            <!-- Cleaner microphone icon design -->
+            <g>
+              <!-- Microphone body -->
+              <rect
+                x="9"
+                y="2"
+                width="6"
+                height="12"
+                rx="3"
+                :fill="currentIconColor"
+              />
+              <!-- Microphone grille lines -->
+              <line x1="11" y1="5" x2="11" y2="11" :stroke="currentIconColor" stroke-width="0.5" opacity="0.6"/>
+              <line x1="13" y1="5" x2="13" y2="11" :stroke="currentIconColor" stroke-width="0.5" opacity="0.6"/>
+              <!-- Microphone stand -->
+              <path
+                d="M12 14C8.13 14 5 17.13 5 21H19C19 17.13 15.87 14 12 14Z"
+                :fill="currentIconColor"
+              />
+              <!-- Stand base -->
+              <rect x="11" y="20" width="2" height="2" :fill="currentIconColor" />
+            </g>
           </svg>
         </div>
         
@@ -77,6 +96,7 @@ export default {
     const audioChunks = ref([]);
     const isRecording = ref(false);
     const silenceTimer = ref(null);
+    const isSilenceCountdownActive = ref(false);
     const currentConversationId = ref('');
     const isProcessing = ref(false);
 
@@ -128,6 +148,10 @@ export default {
       return props.content?.silenceDuration || 1000;
     });
 
+    const showAutoSendAnimation = computed(() => {
+      return props.content?.showAutoSendAnimation !== false;
+    });
+
     const conversationId = computed(() => {
       return props.content?.conversationId || '';
     });
@@ -158,6 +182,7 @@ export default {
 
     const iconStyle = computed(() => ({
       transition: 'all 0.3s ease',
+      '--auto-send-glow-color': `${props.content?.listeningColor || '#34C759'}60`,
       filter: micEnabled.value && !agentSpeaking.value 
         ? `drop-shadow(0 0 8px ${props.content?.listeningColor || '#34C759'}40)`
         : agentSpeaking.value
@@ -363,8 +388,10 @@ export default {
         if (average < silenceThreshold) {
           // Silent - start/update timer
           if (!silenceTimer.value) {
+            isSilenceCountdownActive.value = true;
             silenceTimer.value = setTimeout(() => {
               if (isRecording.value) {
+                isSilenceCountdownActive.value = false;
                 stopRecording();
                 emit('trigger-event', {
                   name: 'user-finished',
@@ -375,6 +402,7 @@ export default {
           }
         } else {
           // Not silent - clear timer
+          isSilenceCountdownActive.value = false;
           clearSilenceTimer();
         }
 
@@ -393,6 +421,7 @@ export default {
         clearTimeout(silenceTimer.value);
         silenceTimer.value = null;
       }
+      isSilenceCountdownActive.value = false;
     };
 
     // Wait for MediaRecorder to be ready (in inactive state)
@@ -759,6 +788,7 @@ export default {
       setAgentSpeaking(false);
       isRecording.value = false;
       isProcessing.value = false;
+      isSilenceCountdownActive.value = false;
       audioChunks.value = [];
     };
 
@@ -836,6 +866,12 @@ export default {
       }
     });
 
+    // Watch for showAutoSendAnimation changes to ensure reactivity
+    watch(showAutoSendAnimation, () => {
+      // This watcher ensures the component reacts to editor changes
+      // The actual animation logic is handled in the template via computed properties
+    });
+
     // Cleanup on unmount
     onBeforeUnmount(() => {
       cleanup();
@@ -846,6 +882,8 @@ export default {
       micEnabled,
       agentSpeaking,
       startConversation,
+      isSilenceCountdownActive,
+      showAutoSendAnimation,
       currentIconColor,
       iconSize,
       containerStyle,
@@ -909,6 +947,24 @@ export default {
 
 .microphone-icon.inactive {
   opacity: 0.6;
+}
+
+.microphone-icon.auto-send-countdown {
+  will-change: transform, opacity, filter;
+  animation: autoSendGlow 1s ease-in-out infinite;
+}
+
+@keyframes autoSendGlow {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+    filter: drop-shadow(0 0 12px var(--auto-send-glow-color, #34C75960)) brightness(1);
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.7;
+    filter: drop-shadow(0 0 20px var(--auto-send-glow-color, #34C75980)) brightness(1.1);
+  }
 }
 
 @keyframes pulse {
