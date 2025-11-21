@@ -158,6 +158,20 @@ export default {
       },
       propertyHelp: "Text to display when the agent is listening for user input"
       /* wwEditor:end */
+    },
+    showAutoSendAnimation: {
+      label: { en: "Show Auto-Send Animation" },
+      type: "OnOff",
+      section: "style",
+      defaultValue: true,
+      bindable: true,
+      /* wwEditor:start */
+      bindingValidation: {
+        type: "boolean",
+        tooltip: "Enable glowing animation during auto-send countdown"
+      },
+      propertyHelp: "Show a glowing/dimming animation on the microphone when silence is detected and auto-send countdown is active"
+      /* wwEditor:end */
     }
   },
   triggerEvents: [
